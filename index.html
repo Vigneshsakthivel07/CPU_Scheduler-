@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Scheduler Lab - Advanced OS Simulation</title>
+    <meta name="description"
+        content="Interactive CPU Scheduling Algorithm Simulator - FCFS, SJF, SRTF, Round Robin, Priority Scheduling with real-time Gantt Chart visualization">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container" id="appContainer">
+        <!-- Landing Page -->
+        <div class="page active" id="landingPage">
+            <div class="animated-bg">
+                <div class="cpu-core"></div>
+                <div class="process-blocks"></div>
+            </div>
+            <div class="landing-content">
+                <h1 class="main-title">
+                    <span class="glitch" data-text="CPU SCHEDULER LAB">CPU SCHEDULER LAB</span>
+                </h1>
+                <p class="subtitle">Advanced Operating Systems Simulation Platform</p>
+                <div class="landing-buttons">
+                    <button class="btn-primary glow-btn" onclick="showPage('loginPage')">
+                        <span>Login</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                    <button class="btn-secondary glow-btn" onclick="showPage('signupPage')">
+                        <span>Sign Up</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+                <div class="features-preview">
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>7+ Algorithms</h3>
+                        <p>Complete scheduling suite</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Real-time Gantt</h3>
+                        <p>Animated visualization</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>Step-by-Step</h3>
+                        <p>Interactive execution</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div class="page" id="loginPage">
+            <div class="animated-bg">
+                <div class="cpu-core"></div>
+                <div class="process-blocks"></div>
+            </div>
+            <div class="auth-container">
+                <button class="back-btn" onclick="showPage('landingPage')">← Back</button>
+                <div class="auth-card glass-card">
+                    <h2 class="auth-title">Welcome Back</h2>
+                    <p class="auth-subtitle">Login to continue your simulation</p>
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="input-group">
+                            <label for="loginEmail">Email Address</label>
+                            <input type="email" id="loginEmail" required placeholder="your.email@example.com">
+                            <div class="input-underline"></div>
+                        </div>
+                        <div class="input-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" required placeholder="Enter your password">
+                            <div class="input-underline"></div>
+                        </div>
+                        <button type="submit" class="btn-primary glow-btn full-width">
+                            <span>Login</span>
+                            <div class="btn-glow"></div>
+                        </button>
+                    </form>
+                    <p class="auth-switch">Don't have an account? <a href="#"
+                            onclick="showPage('signupPage'); return false;">Sign Up</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sign Up Page -->
+        <div class="page" id="signupPage">
+            <div class="animated-bg">
+                <div class="cpu-core"></div>
+                <div class="process-blocks"></div>
+            </div>
+            <div class="auth-container">
+                <button class="back-btn" onclick="showPage('landingPage')">← Back</button>
+                <div class="auth-card glass-card">
+                    <h2 class="auth-title">Create Account</h2>
+                    <p class="auth-subtitle">Start your scheduling journey</p>
+                    <form id="signupForm" onsubmit="handleSignup(event)">
+                        <div class="input-group">
+                            <label for="signupName">Full Name</label>
+                            <input type="text" id="signupName" required placeholder="John Doe">
+                            <div class="input-underline"></div>
+                        </div>
+                        <div class="input-group">
+                            <label for="signupEmail">Email Address</label>
+                            <input type="email" id="signupEmail" required placeholder="your.email@example.com">
+                            <div class="input-underline"></div>
+                        </div>
+                        <div class="input-group">
+                            <label for="signupPassword">Password</label>
+                            <input type="password" id="signupPassword" required placeholder="Create a strong password"
+                                oninput="checkPasswordStrength(this.value)">
+                            <div class="input-underline"></div>
+                            <div class="password-strength">
+                                <div class="strength-bar" id="strengthBar"></div>
+                            </div>
+                            <p class="strength-text" id="strengthText"></p>
+                        </div>
+                        <button type="submit" class="btn-primary glow-btn full-width">
+                            <span>Create Account</span>
+                            <div class="btn-glow"></div>
+                        </button>
+                    </form>
+                    <p class="auth-switch">Already have an account? <a href="#"
+                            onclick="showPage('loginPage'); return false;">Login</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div class="page" id="dashboardPage">
+            <div class="animated-bg">
+                <div class="cpu-core"></div>
+                <div class="process-blocks"></div>
+            </div>
+            <nav class="navbar glass-card">
+                <div class="nav-brand">CPU Scheduler Lab</div>
+                <div class="nav-actions">
+                    <button class="nav-btn" onclick="showPage('historyPage')" title="View History">
+                        <span>📜 History</span>
+                    </button>
+                    <div class="nav-user">
+                        <span id="userName">User</span>
+                        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+                    </div>
+                </div>
+            </nav>
+            <div class="dashboard-content">
+                <h1 class="dashboard-title">Select Scheduling Algorithm</h1>
+                <div class="algorithm-grid">
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('fcfs')">
+                        <div class="algo-icon">📋</div>
+                        <h3>FCFS</h3>
+                        <p>First Come First Serve</p>
+                        <div class="algo-badge">Non-Preemptive</div>
+                    </div>
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('sjf-np')">
+                        <div class="algo-icon">⚡</div>
+                        <h3>SJF</h3>
+                        <p>Shortest Job First</p>
+                        <div class="algo-badge">Non-Preemptive</div>
+                    </div>
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('sjf-p')">
+                        <div class="algo-icon">🔄</div>
+                        <h3>SJF</h3>
+                        <p>Shortest Job First</p>
+                        <div class="algo-badge">Preemptive</div>
+                    </div>
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('srtf')">
+                        <div class="algo-icon">⏱️</div>
+                        <h3>SRTF</h3>
+                        <p>Shortest Remaining Time First</p>
+                        <div class="algo-badge">Preemptive</div>
+                    </div>
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('rr')">
+                        <div class="algo-icon">🔁</div>
+                        <h3>Round Robin</h3>
+                        <p>Time Quantum Based</p>
+                        <div class="algo-badge">Preemptive</div>
+                    </div>
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('priority-np')">
+                        <div class="algo-icon">🎯</div>
+                        <h3>Priority</h3>
+                        <p>Priority Scheduling</p>
+                        <div class="algo-badge">Non-Preemptive</div>
+                    </div>
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('priority-p')">
+                        <div class="algo-icon">🎪</div>
+                        <h3>Priority</h3>
+                        <p>Priority Scheduling</p>
+                        <div class="algo-badge">Preemptive</div>
+                    </div>
+                    <div class="algo-card glass-card" onclick="selectAlgorithm('priority-rr')">
+                        <div class="algo-icon">🌟</div>
+                        <h3>Priority + RR</h3>
+                        <p>Priority with Round Robin</p>
+                        <div class="algo-badge">Hybrid</div>
+                    </div>
+                    <div class="algo-card glass-card special-card" onclick="showPage('comparisonPage')">
+                        <div class="algo-icon">📊</div>
+                        <h3>Compare</h3>
+                        <p>Algorithm Comparison</p>
+                        <div class="algo-badge">Analysis</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulator Page -->
+        <div class="page" id="simulatorPage">
+            <div class="animated-bg simulator-bg">
+                <div class="cpu-core"></div>
+                <div class="process-blocks"></div>
+            </div>
+            <nav class="navbar glass-card">
+                <button class="back-btn" onclick="showPage('dashboardPage')">← Dashboard</button>
+                <div class="nav-brand" id="currentAlgoName">CPU Scheduler</div>
+                <div class="nav-user">
+                    <span id="userName2">User</span>
+                    <button class="btn-logout" onclick="handleLogout()">Logout</button>
+                </div>
+            </nav>
+            <div class="simulator-content">
+                <div class="simulator-panel glass-card">
+                    <h2>Process Input</h2>
+                    <div class="input-section">
+                        <div class="process-inputs">
+                            <input type="text" id="processId" placeholder="Process ID (e.g., P1)" class="input-field">
+                            <input type="number" id="arrivalTime" placeholder="Arrival Time" min="0"
+                                class="input-field">
+                            <input type="number" id="burstTime" placeholder="Burst Time" min="1" class="input-field">
+                            <input type="number" id="priority" placeholder="Priority (lower = higher)" min="0"
+                                class="input-field" style="display:none;">
+                        </div>
+                        <div class="quantum-input" id="quantumInput" style="display:none;">
+                            <label for="timeQuantum">Time Quantum:</label>
+                            <input type="number" id="timeQuantum" value="2" min="1" class="input-field">
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-primary glow-btn" onclick="addProcess()">
+                                <span>Add Process</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                            <button class="btn-secondary glow-btn" onclick="runSimulation()">
+                                <span>Run Simulation</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                            <button class="btn-secondary glow-btn" onclick="stepByStep()">
+                                <span>Step-by-Step</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                            <button class="btn-secondary glow-btn" onclick="resetSimulation()">
+                                <span>Reset</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="process-list" id="processList">
+                        <h3>Added Processes</h3>
+                        <div id="processTable"></div>
+                    </div>
+                </div>
+                <div class="results-panel glass-card" id="resultsPanel" style="display:none;">
+                    <h2>Simulation Results</h2>
+                    <div class="gantt-chart" id="ganttChart"></div>
+                    <div class="results-table" id="resultsTable"></div>
+                    <div class="statistics" id="statistics"></div>
+                    <button class="btn-primary glow-btn" onclick="downloadPDF()">
+                        <span>Download Report (PDF)</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Page -->
+        <div class="page" id="comparisonPage">
+            <div class="animated-bg">
+                <div class="cpu-core"></div>
+                <div class="process-blocks"></div>
+            </div>
+            <nav class="navbar glass-card">
+                <button class="back-btn" onclick="showPage('dashboardPage')">← Dashboard</button>
+                <div class="nav-brand">Algorithm Comparison</div>
+                <div class="nav-user">
+                    <span id="userName3">User</span>
+                    <button class="btn-logout" onclick="handleLogout()">Logout</button>
+                </div>
+            </nav>
+            <div class="comparison-content">
+                <div class="comparison-panel glass-card">
+                    <h2>Compare Algorithms</h2>
+                    <p>Add processes and compare performance across all algorithms</p>
+                    <div class="input-section">
+                        <div class="process-inputs">
+                            <input type="text" id="compProcessId" placeholder="Process ID" class="input-field">
+                            <input type="number" id="compArrivalTime" placeholder="Arrival Time" min="0"
+                                class="input-field">
+                            <input type="number" id="compBurstTime" placeholder="Burst Time" min="1"
+                                class="input-field">
+                            <input type="number" id="compPriority" placeholder="Priority" min="0" class="input-field">
+                        </div>
+                        <div class="quantum-input">
+                            <label for="compTimeQuantum">Time Quantum (for RR):</label>
+                            <input type="number" id="compTimeQuantum" value="2" min="1" class="input-field">
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-primary glow-btn" onclick="addComparisonProcess()">
+                                <span>Add Process</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                            <button class="btn-secondary glow-btn" onclick="runComparison()">
+                                <span>Compare All</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                            <button class="btn-secondary glow-btn" onclick="resetComparison()">
+                                <span>Reset</span>
+                                <div class="btn-glow"></div>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="process-list" id="comparisonProcessList">
+                        <h3>Added Processes</h3>
+                        <div id="comparisonProcessTable"></div>
+                    </div>
+                </div>
+                <div class="comparison-results glass-card" id="comparisonResults" style="display:none;">
+                    <h2>Comparison Results</h2>
+                    <div id="comparisonCharts"></div>
+                    <div id="comparisonTable"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div class="page" id="historyPage">
+            <div class="animated-bg">
+                <div class="cpu-core"></div>
+                <div class="process-blocks"></div>
+            </div>
+            <nav class="navbar glass-card">
+                <button class="back-btn" onclick="showPage('dashboardPage')">← Dashboard</button>
+                <div class="nav-brand">Calculation History</div>
+                <div class="nav-user">
+                    <span id="userName4">User</span>
+                    <button class="btn-logout" onclick="handleLogout()">Logout</button>
+                </div>
+            </nav>
+            <div class="history-content">
+                <div class="history-header glass-card">
+                    <h1 class="history-title">Simulation History</h1>
+                    <p class="history-subtitle">All your past calculations and results</p>
+                    <button class="btn-secondary glow-btn" onclick="clearHistory()">
+                        <span>Clear All History</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+                <div class="history-grid" id="historyGrid">
+                    <p class="no-history">No simulation history yet. Run some simulations to see them here!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="algorithms.js"></script>
+    <script src="animations.js"></script>
+</body>
+
+</html>
